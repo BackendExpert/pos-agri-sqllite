@@ -75,7 +75,7 @@ export class ProductController {
         return this.productService.fetchAllCategories(user)
     }
 
-    @Get('/fetch-categories/:id')
+    @Get('/fetch-category/:id')
     @UseGuards(JwtAuthGuard)
     async fetchCategory(
         @CurrentUser() user: AuthenticatedUser,

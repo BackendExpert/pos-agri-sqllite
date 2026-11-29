@@ -66,7 +66,7 @@ export class ProductService {
         ipAddress: string,
         userAgent: string
     ) {
-        const checkcategory = await this.categoryRepository.find(
+        const checkcategory = await this.categoryRepository.findOne(
             { where: { categoryName: dto.categoryName } }
         )
 
