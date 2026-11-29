@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Product } from "./entities/product.entity";
+import { Product, ProductStatus } from "./entities/product.entity";
 import { Repository } from "typeorm";
 import { Category, CategoryStatus } from "./entities/category.entity";
 import { Discount } from "./entities/discount.entity";
@@ -10,6 +10,8 @@ import { AuditAction, AuditLog } from "src/auth/entities/audit-log.entity";
 import { EmailService } from "src/common/emails/email.service";
 import { User } from "src/auth/entities/user.entity";
 import { Role } from "src/auth/entities/role.entity";
+import { CreateProductDto } from "./dto/create-product.dto";
+import { UpdateProductDto } from "./dto/update-product.dto";
 
 @Injectable()
 export class ProductService {
@@ -225,5 +227,148 @@ export class ProductService {
             result: fetch_categories
         };
     }
+
+    async CreateProduct(
+        user: AuthenticatedUser,
+        dto: CreateProductDto,
+        ipAddress: string,
+        userAgent: string
+    ) {
+        const checkuser = await this.userRepository.findOne(
+            { where: { email: user.email } }
+        )
+
+        if (!checkuser) {
+            throw new NotFoundException("The User Cannot be found")
+        }
+
+        const checkproduct = await this.productRepository.findOne(
+            {
+                where: {
+                    productName: dto.productName,
+                    sku: dto.sku,
+                }
+            }
+        )
+
+        if (checkproduct) {
+            throw new ConflictException("The Product already in the System")
+        }
+
+        const create_product = this.productRepository.create({
+            ...dto,
+            productStatus: dto.productStatus ?? ProductStatus.PENDING
+        })
+
+        await this.productRepository.save(create_product);
+
+        await this.createAuditLog(
+            user.id,
+            user.id,
+            AuditAction.CREATE,
+            "New Product Created",
+            ipAddress,
+            userAgent,
+            '/product/create-product',
+            {
+                email: user.email,
+            });
+
+        return {
+            success: true,
+            message: 'New Product Created Success'
+        };
+    }
+
+    async updateProduct(
+        user: AuthenticatedUser,
+        productId: string,
+        dto: UpdateProductDto,
+        ipAddress: string,
+        userAgent: string
+    ) {
+        const checkuser = await this.userRepository.findOne(
+            { where: { email: user.email } }
+        )
+
+        if (!checkuser) {
+            throw new NotFoundException("The User Cannot be found")
+        }
+
+        const checkproduct = await this.productRepository.findOne(
+            { where: { id: productId } }
+        )
+
+        if (!checkproduct) {
+            throw new NotFoundException("The Product Cannot be found")
+        }
+
+        if (dto.productName || dto.sku) {
+            const existingProduct = await this.productRepository.findOne({
+                where: [
+                    ...(dto.productName ? [{ productName: dto.productName }] : []),
+                    ...(dto.sku ? [{ sku: dto.sku }] : [])
+                ]
+            })
+
+            if (existingProduct && existingProduct.id !== productId) {
+                throw new ConflictException("The Product already in the System")
+            }
+        }
+
+        Object.assign(checkproduct, dto);
+
+        await this.productRepository.save(checkproduct);
+
+        await this.createAuditLog(
+            user.id,
+            user.id,
+            AuditAction.UPDATE,
+            "Product Updated",
+            ipAddress,
+            userAgent,
+            '/product/update-product',
+            {
+                email: user.email,
+                productId: productId,
+            }
+        );
+
+        return {
+            success: true,
+            message: 'Product Updated Success'
+        };
+    }
+
+    async fetchAllProducts (
+        user: AuthenticatedUser
+    ) {
+        const allproducts = await this.productRepository.find()
+
+        return {
+            success: true,
+            message: "All Product Fetched Success",
+            result: allproducts
+        }
+    }   
+
+    async fetchOneProduct (
+        user: AuthenticatedUser,
+        productID: string
+    ) {
+        const one_product = await this.productRepository.findOne(
+            { where: { id: productID }}
+        )
+
+        if(!one_product) {
+            throw new NotFoundException("The Product Cannot be found")
+        }
+
+        return {
+            success: true,
+            message: "The Product Fetched Success",
+            result: one_product
+        }
+    }   
 
 }

@@ -7,6 +7,8 @@ import { CurrentUser } from "src/common/decorators/current-user.decorator";
 import type { Request } from "express";
 import { getClientIp } from "src/common/utils/location.util";
 import { CategoryStatus } from "./entities/category.entity";
+import { CreateProductDto } from "./dto/create-product.dto";
+import { UpdateProductDto } from "./dto/update-product.dto";
 
 @Controller("api/v1/product")
 export class ProductController {
@@ -87,4 +89,61 @@ export class ProductController {
         )
     }
 
+    @Post('/create-product')
+    @UseGuards(JwtAuthGuard)
+    async CreateProduct(
+        @CurrentUser() user: AuthenticatedUser,
+        @Body() dto: CreateProductDto,
+        @Req() request: Request
+    ) {
+        const ipAddress = getClientIp(request);
+        const userAgent = request.headers['user-agent'] || '';
+
+        return this.productService.CreateProduct(
+            user,
+            dto,
+            ipAddress,
+            userAgent
+        );
+    }
+
+    @Patch('/update-product/:id')
+    @UseGuards(JwtAuthGuard)
+    async updateProduct(
+        @CurrentUser() user: AuthenticatedUser,
+        @Param('id') productId: string,
+        @Body() dto: UpdateProductDto,
+        @Req() request: Request
+    ) {
+        const ipAddress = getClientIp(request);
+        const userAgent = request.headers['user-agent'] || '';
+
+        return this.productService.updateProduct(
+            user,
+            productId,
+            dto,
+            ipAddress,
+            userAgent
+        );
+    }
+
+    @Get('/fetch-products')
+    @UseGuards(JwtAuthGuard)
+    async fetchProducts(
+        @CurrentUser() user: AuthenticatedUser,
+    ) {
+        return this.productService.fetchAllProducts(user)
+    }
+
+    @Get('/fetch-product/:id')
+    @UseGuards(JwtAuthGuard)
+    async fetchoneProducts(
+        @CurrentUser() user: AuthenticatedUser,
+        @Param('id') productId: string
+    ) {
+        return this.productService.fetchOneProduct(
+            user,
+            productId
+        )
+    }
 }
