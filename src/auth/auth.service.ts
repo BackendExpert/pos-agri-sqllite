@@ -121,8 +121,7 @@ export class AuthService {
 
         await this.userRepository.save(user);
 
-        const name = user.email.split("@")[0].replace(/[._-]/g, " ")
-            .replace(/\b\w/g, (char) => char.toUpperCase());
+        const name = user.email.split("@")[0].replace(/[._-]/g, " ");
 
         await this.emailService.sendLoginSuccessEmail({
             name,
@@ -236,7 +235,7 @@ export class AuthService {
             { lastLoginAt: new Date(), lastLoginIp: ipAddress }
         );
 
-        const name = user.email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+        const name = user.email.split("@")[0].replace(/[._-]/g, " ");
 
         await this.emailService.sendNotificationEmail(user.email, {
             name,
@@ -403,7 +402,7 @@ export class AuthService {
 
         await this.otpRepository.save(otpRecord);
 
-        const name = user.email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+        const name = user.email.split("@")[0].replace(/[._-]/g, " ");
 
         await this.emailService.sendOtpEmail(user.email, {
             name,
@@ -547,7 +546,7 @@ export class AuthService {
                 updatedAt: new Date().toISOString(),
             });
 
-        const name = user.email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+        const name = user.email.split("@")[0].replace(/[._-]/g, " ");
 
         await this.emailService.sendNotificationEmail(user.email, {
             name,

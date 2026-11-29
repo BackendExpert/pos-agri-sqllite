@@ -4,6 +4,7 @@
 /build
 
 # database
+/database-project
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal

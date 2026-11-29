@@ -1,5 +1,5 @@
 
-const PROJECT_NAME = process.env.PROJECT_NAME!;
+const PROJECT_NAME = process.env.PROJECT_NAME;
 
 export interface LoginSuccessData {
     name: string;
@@ -13,7 +13,7 @@ export const loginSuccessTemplate = (data: LoginSuccessData): string => `
 <body style="margin:0;padding:35px 15px;background:#edf2ef;font-family:Arial,Helvetica,sans-serif;">
 <div style="max-width:620px;margin:auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 15px 45px rgba(16,47,43,.1);">
     <div style="padding:40px;background:linear-gradient(135deg,#092e29,#17634f);">
-        <div style="color:#a7f3d0;font-size:12px;font-weight:bold;letter-spacing:3px;">${PROJECT_NAME.toUpperCase()}</div>
+        <div style="color:#a7f3d0;font-size:12px;font-weight:bold;letter-spacing:3px;">${PROJECT_NAME}</div>
         <div style="color:#fff;font-size:29px;font-weight:bold;margin-top:25px;">Login Successful</div>
         <div style="color:#c2ded4;font-size:14px;margin-top:10px;">Your account has been accessed successfully.</div>
     </div>
@@ -60,7 +60,7 @@ export const notificationTemplate = (data: NotificationData): string => `
 <body style="margin:0;padding:35px 15px;background:#edf2ef;font-family:Arial,Helvetica,sans-serif;">
 <div style="max-width:620px;margin:auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 15px 45px rgba(16,47,43,.1);">
     <div style="padding:40px;background:linear-gradient(135deg,#092e29,#17634f);">
-        <div style="color:#a7f3d0;font-size:12px;font-weight:bold;letter-spacing:3px;">${PROJECT_NAME.toUpperCase()}</div>
+        <div style="color:#a7f3d0;font-size:12px;font-weight:bold;letter-spacing:3px;">${PROJECT_NAME}</div>
         <div style="color:#fff;font-size:29px;font-weight:bold;margin-top:25px;">New Notification</div>
         <div style="color:#c2ded4;font-size:14px;margin-top:10px;">You have an important update.</div>
     </div>
@@ -97,7 +97,7 @@ export const otpTemplate = (data: OtpData): string => `
 <body style="margin:0;padding:35px 15px;background:#edf2ef;font-family:Arial,Helvetica,sans-serif;">
 <div style="max-width:620px;margin:auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 15px 45px rgba(16,47,43,.1);">
     <div style="padding:40px;background:linear-gradient(135deg,#092e29,#17634f);">
-        <div style="color:#a7f3d0;font-size:12px;font-weight:bold;letter-spacing:3px;">${PROJECT_NAME.toUpperCase()}</div>
+        <div style="color:#a7f3d0;font-size:12px;font-weight:bold;letter-spacing:3px;">${PROJECT_NAME}</div>
         <div style="color:#fff;font-size:29px;font-weight:bold;margin-top:25px;">Email Verification</div>
         <div style="color:#c2ded4;font-size:14px;margin-top:10px;">Your security code is ready.</div>
     </div>
