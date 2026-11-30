@@ -1,9 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Product, ProductStatus } from "./entities/product.entity";
 import { Repository } from "typeorm";
 import { Category, CategoryStatus } from "./entities/category.entity";
-import { Discount } from "./entities/discount.entity";
+import { Discount, DiscountStatus, DiscountType } from "./entities/discount.entity";
 import { AuthenticatedUser } from "src/common/interfaces/authenticated-user.interface";
 import { createCategoryDTO } from "./dto/create-category.dto";
 import { AuditAction, AuditLog } from "src/auth/entities/audit-log.entity";
@@ -12,6 +12,8 @@ import { User } from "src/auth/entities/user.entity";
 import { Role } from "src/auth/entities/role.entity";
 import { CreateProductDto } from "./dto/create-product.dto";
 import { UpdateProductDto } from "./dto/update-product.dto";
+import { CreateDiscountDTO } from "./dto/create-discount.dto";
+import { UpdateDiscountDTO } from "./dto/update-discount.dto";
 
 @Injectable()
 export class ProductService {
@@ -340,7 +342,7 @@ export class ProductService {
         };
     }
 
-    async fetchAllProducts (
+    async fetchAllProducts(
         user: AuthenticatedUser
     ) {
         const allproducts = await this.productRepository.find()
@@ -350,17 +352,17 @@ export class ProductService {
             message: "All Product Fetched Success",
             result: allproducts
         }
-    }   
+    }
 
-    async fetchOneProduct (
+    async fetchOneProduct(
         user: AuthenticatedUser,
         productID: string
     ) {
         const one_product = await this.productRepository.findOne(
-            { where: { id: productID }}
+            { where: { id: productID } }
         )
 
-        if(!one_product) {
+        if (!one_product) {
             throw new NotFoundException("The Product Cannot be found")
         }
 
@@ -369,6 +371,157 @@ export class ProductService {
             message: "The Product Fetched Success",
             result: one_product
         }
-    }   
+    }
+
+
+    async CreateDiscount(
+        user: AuthenticatedUser,
+        dto: CreateDiscountDTO,
+        ipAddress: string,
+        userAgent: string
+    ) {
+        if (user.role !== "SUPERADMIN") {
+            throw new UnauthorizedException("Cannot Access")
+        }
+
+        const checkDiscout = await this.discountRepository.findOne(
+            { where: { discountName: dto.discountName } }
+        )
+
+        if (checkDiscout) {
+            throw new NotFoundException("The Discount Already in System")
+        }
+        if (dto.discountType === DiscountType.PERCENTAGE && dto.discountValue > 100) {
+            throw new BadRequestException("Percentage discount cannot exceed 100")
+        }
+
+        if (dto.startDate >= dto.endDate) {
+            throw new BadRequestException("End date must be after start date")
+        }
+
+        const create_discount = this.discountRepository.create({
+            ...dto,
+            discountStatus: dto.discountStatus ?? DiscountStatus.PENDING
+        })
+
+        await this.discountRepository.save(create_discount)
+
+        await this.createAuditLog(
+            user.id,
+            user.id,
+            AuditAction.CREATE,
+            "New Discount Created",
+            ipAddress,
+            userAgent,
+            '/discount/create-discount',
+            {
+                email: user.email,
+                discountName: dto.discountName,
+                discountType: dto.discountType,
+                discountValue: dto.discountValue
+            }
+        )
+
+        return {
+            success: true,
+            message: "New Discount Created Success"
+        }
+    }
+
+    async updateDiscount(
+        user: AuthenticatedUser,
+        discountID: string,
+        dto: UpdateDiscountDTO,
+        ipAddress: string,
+        userAgent: string
+    ) {
+        if (user.role !== "SUPERADMIN") {
+            throw new UnauthorizedException("Cannot Access")
+        }
+
+        const checkDiscount = await this.discountRepository.findOne(
+            { where: { id: discountID } }
+        )
+
+        if (!checkDiscount) {
+            throw new NotFoundException("The Discount cannot be found")
+        }
+
+        if (dto.discountName) {
+            const existingDiscount = await this.discountRepository.findOne(
+                { where: { discountName: dto.discountName } }
+            )
+
+            if (existingDiscount && existingDiscount.id !== discountID) {
+                throw new ConflictException("The Discount Already in System")
+            }
+        }
+
+        if (dto.discountType === DiscountType.PERCENTAGE && dto.discountValue !== undefined && dto.discountValue > 100) {
+            throw new BadRequestException("Percentage discount cannot exceed 100")
+        }
+
+        const startDate = dto.startDate ?? checkDiscount.startDate
+        const endDate = dto.endDate ?? checkDiscount.endDate
+
+        if (startDate >= endDate) {
+            throw new BadRequestException("End date must be after start date")
+        }
+
+        Object.assign(checkDiscount, dto)
+
+        await this.discountRepository.save(checkDiscount)
+
+        await this.createAuditLog(
+            user.id,
+            user.id,
+            AuditAction.UPDATE,
+            "Discount Updated",
+            ipAddress,
+            userAgent,
+            '/discount/update-discount',
+            {
+                email: user.email,
+                discountID: discountID,
+            }
+        )
+
+        return {
+            success: true,
+            message: "Discount Updated Success"
+        }
+    }
+
+
+    async fetchDiscounts (
+        user: AuthenticatedUser
+    ) {
+        const fetch_discounts = await this.discountRepository.find()
+
+        return {
+            success: true,
+            message: "All DisCounts Fetched Success",
+            result: fetch_discounts
+        }
+    }
+
+    async fetchDiscountbyID (
+        user: AuthenticatedUser,
+        discountID: string
+    ) {
+        const fetch_discount = await this.discountRepository.find(
+            { where: { id: discountID }}
+        )
+
+        if(!fetch_discount) {
+            throw new NotFoundException("The Discount Cannot be found")
+        }
+
+        return {
+            success: true,
+            message: "The Discount fetched Success",
+            result: fetch_discount
+        }
+    }
 
 }

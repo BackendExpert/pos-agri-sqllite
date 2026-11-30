@@ -9,6 +9,8 @@ import { getClientIp } from "src/common/utils/location.util";
 import { CategoryStatus } from "./entities/category.entity";
 import { CreateProductDto } from "./dto/create-product.dto";
 import { UpdateProductDto } from "./dto/update-product.dto";
+import { CreateDiscountDTO } from "./dto/create-discount.dto";
+import { UpdateDiscountDTO } from "./dto/update-discount.dto";
 
 @Controller("api/v1/product")
 export class ProductController {
@@ -144,6 +146,70 @@ export class ProductController {
         return this.productService.fetchOneProduct(
             user,
             productId
+        )
+    }
+
+    @Post('/create-discount')
+    @UseGuards(JwtAuthGuard)
+    async CreateDiscount(
+        @CurrentUser() user: AuthenticatedUser,
+        @Body() dto: CreateDiscountDTO,
+        @Req() request: Request
+    ) {
+        this.checkSuperAdmin(user)
+
+        const ipAddress = getClientIp(request);
+        const userAgent = request.headers['user-agent'] || '';
+
+        return this.productService.CreateDiscount(
+            user,
+            dto,
+            ipAddress,
+            userAgent
+        );
+    }
+
+    @Patch('/update-discount/:id')
+    @UseGuards(JwtAuthGuard)
+    async updateDiscount(
+        @CurrentUser() user: AuthenticatedUser,
+        @Param('id') discountID: string,
+        @Body() dto: UpdateDiscountDTO,
+        @Req() request: Request
+    ) {
+        this.checkSuperAdmin(user)
+
+        const ipAddress = getClientIp(request);
+        const userAgent = request.headers['user-agent'] || '';
+
+        return this.productService.updateDiscount(
+            user,
+            discountID,
+            dto,
+            ipAddress,
+            userAgent
+        );
+    }
+
+    @Get('/fetch-discounts')
+    @UseGuards(JwtAuthGuard)
+    async fetchDiscount(
+        @CurrentUser() user: AuthenticatedUser,
+    ) {
+        return this.productService.fetchDiscounts(
+            user
+        )
+    }
+
+    @Get('/fetch-discount/:id')
+    @UseGuards(JwtAuthGuard)
+    async fetchDiscountbyId(
+        @CurrentUser() user: AuthenticatedUser,
+        @Param('id') discountID: string
+    ) {
+        return this.productService.fetchDiscountbyID(
+            user,
+            discountID
         )
     }
 }
