@@ -395,8 +395,13 @@ export class ProductService {
             throw new BadRequestException("Percentage discount cannot exceed 100")
         }
 
-        if (dto.startDate >= dto.endDate) {
-            throw new BadRequestException("End date must be after start date")
+        if (dto.startDate && dto.endDate) {
+            const startDate = new Date(dto.startDate);
+            const endDate = new Date(dto.endDate);
+
+            if (startDate >= endDate) {
+                throw new BadRequestException("End date must be after start date");
+            }
         }
 
         const create_discount = this.discountRepository.create({
@@ -461,13 +466,6 @@ export class ProductService {
             throw new BadRequestException("Percentage discount cannot exceed 100")
         }
 
-        const startDate = dto.startDate ?? checkDiscount.startDate
-        const endDate = dto.endDate ?? checkDiscount.endDate
-
-        if (startDate >= endDate) {
-            throw new BadRequestException("End date must be after start date")
-        }
-
         Object.assign(checkDiscount, dto)
 
         await this.discountRepository.save(checkDiscount)
@@ -493,7 +491,7 @@ export class ProductService {
     }
 
 
-    async fetchDiscounts (
+    async fetchDiscounts(
         user: AuthenticatedUser
     ) {
         const fetch_discounts = await this.discountRepository.find()
@@ -505,15 +503,15 @@ export class ProductService {
         }
     }
 
-    async fetchDiscountbyID (
+    async fetchDiscountbyID(
         user: AuthenticatedUser,
         discountID: string
     ) {
         const fetch_discount = await this.discountRepository.find(
-            { where: { id: discountID }}
+            { where: { id: discountID } }
         )
 
-        if(!fetch_discount) {
+        if (!fetch_discount) {
             throw new NotFoundException("The Discount Cannot be found")
         }
 

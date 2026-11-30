@@ -35,12 +35,6 @@ export class Discount {
     @Column({ type: 'decimal', precision: 10, scale: 2 })
     discountValue!: number;
 
-    @Column({ type: 'datetime' })
-    startDate!: Date;
-
-    @Column({ type: 'datetime' })
-    endDate!: Date;
-
     @Column({ type: 'varchar', default: DiscountStatus.PENDING })
     discountStatus!: DiscountStatus;
 

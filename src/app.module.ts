@@ -6,6 +6,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AdminModule } from './admin/admin.module';
 import { ProductModule } from './products/product.module';
+import { BillModule } from './bill/bill.module';
 
 @Module({
     imports: [
@@ -17,6 +18,7 @@ import { ProductModule } from './products/product.module';
         AuthModule,
         AdminModule,
         ProductModule,
+        BillModule,
     ],
     controllers: [AppController],
     providers: [AppService],

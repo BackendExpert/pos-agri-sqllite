@@ -11,6 +11,10 @@ export class BillItemDto {
     @IsInt()
     @Min(1)
     quantity!: number;
+
+    @IsOptional()
+    @IsUUID()
+    discount?: string;
 }
 
 export class BillCreateDto {

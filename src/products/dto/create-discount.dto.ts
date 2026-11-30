@@ -17,11 +17,13 @@ export class CreateDiscountDTO {
     @Min(0)
     discountValue!: number;
 
+    @IsOptional()
     @IsDateString()
-    startDate!: Date;
+    startDate?: Date;
 
+    @IsOptional()
     @IsDateString()
-    endDate!: Date;
+    endDate?: Date;
 
     @IsOptional()
     @IsEnum(DiscountStatus)
